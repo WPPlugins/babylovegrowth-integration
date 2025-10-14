@@ -9,6 +9,9 @@ add_action('admin_init', function () {
 	register_setting('babylovegrowth_integration', 'babylovegrowth_api_key', [
 		'sanitize_callback' => function ($val) { return sanitize_text_field($val); }
 	]);
+	register_setting('babylovegrowth_integration', 'babylovegrowth_category', [
+		'sanitize_callback' => function ($val) { return absint($val); }
+	]);
 });
 
 function babylovegrowth_integration_settings_page() {
@@ -20,6 +23,8 @@ function babylovegrowth_integration_settings_page() {
 	}
 
 	$key = get_option('babylovegrowth_api_key', '');
+	$selected_category = get_option('babylovegrowth_category', '');
+	$categories = get_categories(['hide_empty' => false]);
 	?>
 	<div class="wrap">
 		<h1><?php echo esc_html__('BabyLoveGrowth Integration', 'babylovegrowth-integration'); ?></h1>
@@ -38,6 +43,20 @@ function babylovegrowth_integration_settings_page() {
 					<td>
 						<input type="text" id="babylovegrowth_webhook_endpoint" value="<?php echo esc_attr( rest_url('babylovegrowth/v1/publish') ); ?>" class="regular-text code" readonly />
 						<p class="description"><?php echo esc_html__('Add this URL in BabyLoveGrowth Webhook settings.', 'babylovegrowth-integration'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="babylovegrowth_category"><?php echo esc_html__('Default Category', 'babylovegrowth-integration'); ?></label></th>
+					<td>
+						<select id="babylovegrowth_category" name="babylovegrowth_category">
+							<option value=""><?php echo esc_html__('— Select Category —', 'babylovegrowth-integration'); ?></option>
+							<?php foreach ($categories as $category) : ?>
+								<option value="<?php echo esc_attr($category->term_id); ?>" <?php selected($selected_category, $category->term_id); ?>>
+									<?php echo esc_html($category->name); ?>
+								</option>
+							<?php endforeach; ?>
+						</select>
+						<p class="description"><?php echo esc_html__('All published posts will be assigned to this category.', 'babylovegrowth-integration'); ?></p>
 					</td>
 				</tr>
 			</table>
