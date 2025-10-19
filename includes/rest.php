@@ -106,6 +106,25 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 		}
 	}
 
+	// Assign tags if configured (replaces all existing tags)
+	$tag_ids = get_option('babylovegrowth_tags', []);
+	if (!empty($tag_ids) && is_array($tag_ids)) {
+		// Filter valid tag IDs
+		$valid_tag_ids = [];
+		foreach ($tag_ids as $tag_id) {
+			$tag_id = (int) $tag_id;
+			if ($tag_id > 0 && term_exists($tag_id, 'post_tag')) {
+				$valid_tag_ids[] = $tag_id;
+			}
+		}
+		
+		if (!empty($valid_tag_ids)) {
+			// Remove all existing tags first, then set the new ones
+			wp_delete_object_term_relationships($post_id, 'post_tag');
+			wp_set_post_tags($post_id, $valid_tag_ids);
+		}
+	}
+
 	if ($hero) {
 		$attachment_id = babylovegrowth_sideload_featured_image($hero, $post_id);
 		if (!is_wp_error($attachment_id) && $attachment_id) {

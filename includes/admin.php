@@ -12,6 +12,12 @@ add_action('admin_init', function () {
 	register_setting('babylovegrowth_integration', 'babylovegrowth_category', [
 		'sanitize_callback' => function ($val) { return absint($val); }
 	]);
+	register_setting('babylovegrowth_integration', 'babylovegrowth_tags', [
+		'sanitize_callback' => function ($val) {
+			if (!is_array($val)) return [];
+			return array_map('absint', $val);
+		}
+	]);
 });
 
 function babylovegrowth_integration_settings_page() {
@@ -24,7 +30,9 @@ function babylovegrowth_integration_settings_page() {
 
 	$key = get_option('babylovegrowth_api_key', '');
 	$selected_category = get_option('babylovegrowth_category', '');
+	$selected_tags = get_option('babylovegrowth_tags', []);
 	$categories = get_categories(['hide_empty' => false]);
+	$tags = get_tags(['hide_empty' => false]);
 	?>
 	<div class="wrap">
 		<h1><?php echo esc_html__('BabyLoveGrowth Integration', 'babylovegrowth-integration'); ?></h1>
@@ -57,6 +65,23 @@ function babylovegrowth_integration_settings_page() {
 							<?php endforeach; ?>
 						</select>
 						<p class="description"><?php echo esc_html__('All published posts will be assigned to this category.', 'babylovegrowth-integration'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="babylovegrowth_tags"><?php echo esc_html__('Default Tags', 'babylovegrowth-integration'); ?></label></th>
+					<td>
+						<select id="babylovegrowth_tags" name="babylovegrowth_tags[]" multiple size="10" style="width: 25em; height: 150px;">
+							<?php if (empty($tags)) : ?>
+								<option value="" disabled><?php echo esc_html__('No tags available', 'babylovegrowth-integration'); ?></option>
+							<?php else : ?>
+								<?php foreach ($tags as $tag) : ?>
+									<option value="<?php echo esc_attr($tag->term_id); ?>" <?php selected(in_array($tag->term_id, $selected_tags)); ?>>
+										<?php echo esc_html($tag->name); ?>
+									</option>
+								<?php endforeach; ?>
+							<?php endif; ?>
+						</select>
+						<p class="description"><?php echo esc_html__('Hold Ctrl (or Cmd on Mac) to select multiple tags. All published posts will be assigned these tags.', 'babylovegrowth-integration'); ?></p>
 					</td>
 				</tr>
 			</table>
