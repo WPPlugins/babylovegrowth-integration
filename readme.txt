@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ BabyLoveGrowth Integration adds a secure REST API endpoint to your WordPress sit
 == Frequently Asked Questions ==
 
 = How do I regenerate the API key? =
-On the Settings → BabyLoveGrowth Integration page, click "Generate New API Key".
+On the Settings → BabyLoveGrowth Integration page, click “Generate New API Key”.
 
 = What is the endpoint URL? =
 `/wp-json/babylovegrowth/v1/publish` on your site. Test connectivity with `/wp-json/babylovegrowth/v1/ping`.
@@ -43,6 +43,14 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.6 =
+* Fixed: Critical issue - Empty content when publishing posts with non-English languages (de, fr, es, etc.)
+* Fixed: 404 permalink errors for non-English posts with various permalink structures
+* Improved: Direct database language assignment for WPML (more reliable, prevents content loss)
+* Improved: Automatic content verification and restoration after language assignment
+* Improved: Permalink regeneration to ensure compatibility with all permalink structures (Plain, Post name, Day and name, etc.)
+* Performance: Faster language assignment by bypassing unnecessary WordPress hooks
 
 = 1.0.5 =
 * Added: WPML and Polylang multilingual plugin support
@@ -75,6 +83,9 @@ Initial release.
 
 == Upgrade Notice ==
 
+= 1.0.6 =
+Critical bug fix for multi-language content and permalinks. Highly recommended update for all users using non-English languages.
+
 = 1.0.2 =
 Fix for JSON-LD structured data display. Recommended update.
 
@@ -83,5 +94,6 @@ Critical bug fix for featured image uploads. Update recommended.
 
 = 1.0.0 =
 Initial release.
+
 
 

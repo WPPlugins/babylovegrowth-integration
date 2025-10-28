@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BabyLoveGrowth Integration
  * Description: Secure REST endpoint to publish posts from BabyLoveGrowth.ai backend via API key.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Author: BabyLoveGrowth.ai
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -36,4 +36,5 @@ register_activation_hook(__FILE__, function () {
 register_deactivation_hook(__FILE__, function () {
 	// Keep key for reconnection.
 });
+
 

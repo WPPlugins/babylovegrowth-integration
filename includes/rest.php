@@ -103,9 +103,30 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	// Remove the temporary filter after save
 	remove_filter('wp_kses_allowed_html', $allow_html, 10);
 
-	// Handle language assignment for WPML/Polylang
+	// Set language AFTER post creation but BEFORE other operations
 	if ($lang) {
-		babylovegrowth_set_post_language($post_id, $lang);
+		babylovegrowth_set_post_language($post_id, $lang, $content);
+		
+		// Verify content is preserved after language assignment
+		$saved_after_lang = get_post($post_id);
+		if ($saved_after_lang && (trim((string) $saved_after_lang->post_content) === '')) {
+			// Content was cleared, restore it
+			global $wpdb;
+			$wpdb->update(
+				$wpdb->posts,
+				['post_content' => $content],
+				['ID' => $post_id],
+				['%s'],
+				['%d']
+			);
+			clean_post_cache($post_id);
+		}
+		
+		// Regenerate permalink to ensure it works with all permalink structures
+		wp_update_post([
+			'ID' => $post_id,
+			'post_name' => $slug, // Re-assert the slug
+		]);
 	}
 
 	// Assign category if configured (replaces all existing categories)
@@ -158,23 +179,72 @@ function babylovegrowth_find_post_id_by_slug($slug) {
 	return $post ? (int) $post->ID : 0;
 }
 
-function babylovegrowth_set_post_language($post_id, $lang) {
-	// WPML
-	if (defined('ICL_SITEPRESS_VERSION') && function_exists('wpml_get_language_information')) {
-		global $sitepress;
-		if ($sitepress && method_exists($sitepress, 'set_element_language_details')) {
-			$sitepress->set_element_language_details(
-				$post_id,
-				'post_' . get_post_type($post_id),
-				null,
-				$lang,
-				null
-			);
-			return true;
-		}
+function babylovegrowth_set_post_language($post_id, $lang, $content = '') {
+	if (!$post_id || !$lang) {
+		return false;
 	}
 
-	// Polylang
+	$post_type = get_post_type($post_id);
+	if (!$post_type) {
+		return false;
+	}
+
+	// WPML - Direct database assignment to avoid hooks interference
+	if (defined('ICL_SITEPRESS_VERSION')) {
+		global $wpdb;
+		
+		$element_type = 'post_' . $post_type;
+		
+		// Check if translation entry exists
+		$existing_entry = $wpdb->get_row($wpdb->prepare(
+			"SELECT trid, language_code FROM {$wpdb->prefix}icl_translations 
+			WHERE element_id = %d AND element_type = %s",
+			$post_id,
+			$element_type
+		));
+		
+		if ($existing_entry) {
+			// Update existing entry
+			$wpdb->update(
+				$wpdb->prefix . 'icl_translations',
+				[
+					'language_code' => $lang,
+					'source_language_code' => null,
+				],
+				[
+					'element_id' => $post_id,
+					'element_type' => $element_type,
+				],
+				['%s', '%s'],
+				['%d', '%s']
+			);
+		} else {
+			// Create new translation entry
+			// Get or create a translation group (trid)
+			$trid = $wpdb->get_var("SELECT MAX(trid) FROM {$wpdb->prefix}icl_translations") + 1;
+			
+			$wpdb->insert(
+				$wpdb->prefix . 'icl_translations',
+				[
+					'element_type' => $element_type,
+					'element_id' => $post_id,
+					'trid' => $trid,
+					'language_code' => $lang,
+					'source_language_code' => null,
+				],
+				['%s', '%d', '%d', '%s', '%s']
+			);
+		}
+		
+		// Clear WPML cache
+		if (function_exists('wpml_clear_cache')) {
+			wpml_clear_cache();
+		}
+		
+		return true;
+	}
+
+	// Polylang - Use native function (it's reliable)
 	if (function_exists('pll_set_post_language')) {
 		pll_set_post_language($post_id, $lang);
 		return true;
