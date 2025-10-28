@@ -54,8 +54,8 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 		'post_excerpt' => $meta,
 	];
 
-	// Temporarily allow iframe and wrapper styles during post save
-	$allow_iframe = function ($tags, $context) {
+	// Temporarily allow iframe, script (for JSON-LD), and wrapper styles during post save
+	$allow_html = function ($tags, $context) {
 		if ($context === 'post') {
 			if (!isset($tags['div'])) $tags['div'] = [];
 			$tags['div']['style'] = true;
@@ -69,10 +69,13 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 				'style' => true,
 				'title' => true,
 			];
+			$tags['script'] = [
+				'type' => true,
+			];
 		}
 		return $tags;
 	};
-	add_filter('wp_kses_allowed_html', $allow_iframe, 10, 2);
+	add_filter('wp_kses_allowed_html', $allow_html, 10, 2);
 
 	if ($post_id) {
 		$post_data['ID'] = $post_id;
@@ -90,7 +93,7 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	}
 
 	// Remove the temporary filter after save
-	remove_filter('wp_kses_allowed_html', $allow_iframe, 10);
+	remove_filter('wp_kses_allowed_html', $allow_html, 10);
 
 	if ($hero) {
 		$attachment_id = babylovegrowth_sideload_featured_image($hero, $post_id);

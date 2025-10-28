@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,10 @@ Requests are authorized with the API key only. No user login is required.
 
 == Changelog ==
 
+= 1.0.2 =
+* Fixed: JSON-LD structured data now renders properly instead of displaying as plain text
+* Added: Script tag support for JSON-LD in post content
+
 = 1.0.1 =
 * Fixed: Critical error when uploading featured images via webhook
 * Added: Required WordPress admin dependencies for media sideload
@@ -53,6 +57,9 @@ Requests are authorized with the API key only. No user login is required.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Fix for JSON-LD structured data display. Recommended update.
 
 = 1.0.1 =
 Critical bug fix for featured image uploads. Update recommended.

@@ -1,0 +1,156 @@
+<?php
+if (!defined('ABSPATH')) exit;
+
+add_action('rest_api_init', function () {
+	register_rest_route('babylovegrowth/v1', '/ping', [
+		'methods'  => 'GET',
+		'callback' => function () { return new WP_REST_Response(['ok' => true], 200); },
+		'permission_callback' => '__return_true',
+	]);
+
+	register_rest_route('babylovegrowth/v1', '/publish', [
+		'methods'  => 'POST',
+		'callback' => 'babylovegrowth_handle_publish',
+		'permission_callback' => '__return_true',
+	]);
+});
+
+function babylovegrowth_handle_publish(WP_REST_Request $request) {
+	$auth = $request->get_header('authorization') ?: '';
+	if (!preg_match('/Bearer\s+(.+)/i', $auth, $m)) {
+		return new WP_REST_Response(['success' => false, 'error' => 'missing_bearer'], 401);
+	}
+	$incoming = trim($m[1]);
+	$stored = get_option('babylovegrowth_api_key', '');
+	if (!$stored || !hash_equals($stored, $incoming)) {
+		return new WP_REST_Response(['success' => false, 'error' => 'invalid_token'], 403);
+	}
+
+	$body = (array) $request->get_json_params();
+	$title = sanitize_text_field($body['title'] ?? '');
+	$slug = sanitize_title($body['slug'] ?? '');
+	$meta = sanitize_text_field($body['metaDescription'] ?? '');
+	$content_html = $body['content_html'] ?? '';
+	$content_md = $body['content_markdown'] ?? '';
+	$hero = esc_url_raw($body['heroImageUrl'] ?? '');
+	$video_url = esc_url_raw($body['videoUrl'] ?? '');
+	$video_poster = esc_url_raw($body['videoPoster'] ?? '');
+	$status = sanitize_key($body['status'] ?? 'publish');
+
+	if (!$title || !$slug || (!$content_html && !$content_md)) {
+		return new WP_REST_Response(['success' => false, 'error' => 'invalid_payload'], 400);
+	}
+
+	// Build content from provided HTML/Markdown (HTML preferred)
+	$content = $content_html ?: $content_md;
+
+	$post_id = babylovegrowth_find_post_id_by_slug($slug);
+	$post_data = [
+		'post_title'   => $title,
+		'post_name'    => $slug,
+		'post_status'  => in_array($status, ['publish', 'draft', 'pending'], true) ? $status : 'publish',
+		'post_type'    => 'post',
+		'post_content' => $content,
+		'post_excerpt' => $meta,
+	];
+
+	// Temporarily allow iframe, script (for JSON-LD), and wrapper styles during post save
+	$allow_html = function ($tags, $context) {
+		if ($context === 'post') {
+			if (!isset($tags['div'])) $tags['div'] = [];
+			$tags['div']['style'] = true;
+			$tags['iframe'] = [
+				'src' => true,
+				'width' => true,
+				'height' => true,
+				'frameborder' => true,
+				'allow' => true,
+				'allowfullscreen' => true,
+				'style' => true,
+				'title' => true,
+			];
+			$tags['script'] = [
+				'type' => true,
+			];
+		}
+		return $tags;
+	};
+	add_filter('wp_kses_allowed_html', $allow_html, 10, 2);
+
+	if ($post_id) {
+		$post_data['ID'] = $post_id;
+		$result = wp_update_post($post_data, true);
+		if (is_wp_error($result)) {
+			return new WP_REST_Response(['success' => false, 'error' => $result->get_error_message()], 500);
+		}
+		$post_id = (int) $result;
+	} else {
+		$result = wp_insert_post($post_data, true);
+		if (is_wp_error($result)) {
+			return new WP_REST_Response(['success' => false, 'error' => $result->get_error_message()], 500);
+		}
+		$post_id = (int) $result;
+	}
+
+	// Remove the temporary filter after save
+	remove_filter('wp_kses_allowed_html', $allow_html, 10);
+
+	if ($hero) {
+		$attachment_id = babylovegrowth_sideload_featured_image($hero, $post_id);
+		if (!is_wp_error($attachment_id) && $attachment_id) {
+			set_post_thumbnail($post_id, $attachment_id);
+		}
+	}
+
+	$link = get_permalink($post_id);
+	return new WP_REST_Response([
+		'success' => true,
+		'post_id' => $post_id,
+		'link' => $link ?: null,
+	], 200);
+}
+
+function babylovegrowth_find_post_id_by_slug($slug) {
+	$post = get_page_by_path($slug, OBJECT, 'post');
+	return $post ? (int) $post->ID : 0;
+}
+
+function babylovegrowth_sideload_featured_image($url, $post_id) {
+	// Load all required WordPress admin dependencies for media_sideload_image
+	if (!function_exists('media_sideload_image')) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+	}
+	
+	$att_id = media_sideload_image($url, $post_id, null, 'id');
+	
+	// Log errors but don't break the response
+	if (is_wp_error($att_id)) {
+		error_log('BabyLoveGrowth: Featured image upload failed - ' . $att_id->get_error_message());
+		return 0;
+	}
+	
+	return $att_id ?: 0;
+}
+
+function babylovegrowth_build_video_markup($url, $poster = '') {
+	// If it's a direct media file, use a core video block
+	if (preg_match('/\.(mp4|webm|ogg)(\?.*)?$/i', $url)) {
+		$poster_attr = $poster ? ' poster="' . esc_url($poster) . '"' : '';
+		return '<!-- wp:video -->\n'
+			. '<figure class="wp-block-video"><video controls src="' . esc_url($url) . '"' . $poster_attr . '></video></figure>'
+			. '\n<!-- /wp:video -->';
+	}
+
+	// If it's a known oEmbed provider, return bare URL in a wrapper (optional)
+	if (preg_match('/(youtube\.com|youtu\.be|vimeo\.com)/i', $url)) {
+		// Bare URL is enough for oEmbed; WordPress will auto-embed on render
+		return $url;
+	}
+
+	// Unknown provider: still return URL (oEmbed may handle it if supported)
+	return $url;
+}
+
+
