@@ -113,10 +113,21 @@ function babylovegrowth_find_post_id_by_slug($slug) {
 }
 
 function babylovegrowth_sideload_featured_image($url, $post_id) {
+	// Load all required WordPress admin dependencies for media_sideload_image
 	if (!function_exists('media_sideload_image')) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
 	}
+	
 	$att_id = media_sideload_image($url, $post_id, null, 'id');
+	
+	// Log errors but don't break the response
+	if (is_wp_error($att_id)) {
+		error_log('BabyLoveGrowth: Featured image upload failed - ' . $att_id->get_error_message());
+		return 0;
+	}
+	
 	return $att_id ?: 0;
 }
 

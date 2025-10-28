@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,14 +38,24 @@ On the Settings → BabyLoveGrowth Integration page, click “Generate New API K
 Requests are authorized with the API key only. No user login is required.
 
 == Screenshots ==
-1. Settings page showing API Key.
+1. How babylovegrowth works.
+2. Content Plan.
+3. Backlinks.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fixed: Critical error when uploading featured images via webhook
+* Added: Required WordPress admin dependencies for media sideload
+* Improved: Error logging for failed image uploads
 
 = 1.0.0 =
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Critical bug fix for featured image uploads. Update recommended.
 
 = 1.0.0 =
 Initial release.
