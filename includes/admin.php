@@ -18,6 +18,11 @@ add_action('admin_init', function () {
 			return array_map('absint', $val);
 		}
 	]);
+	register_setting('babylovegrowth_integration', 'babylovegrowth_feature_image_enabled', [
+		'type' => 'boolean',
+		'default' => true,
+		'sanitize_callback' => function ($val) { return (bool) $val; }
+	]);
 });
 
 function babylovegrowth_integration_settings_page() {
@@ -31,6 +36,7 @@ function babylovegrowth_integration_settings_page() {
 	$key = get_option('babylovegrowth_api_key', '');
 	$selected_category = get_option('babylovegrowth_category', '');
 	$selected_tags = get_option('babylovegrowth_tags', []);
+	$feature_image_enabled = get_option('babylovegrowth_feature_image_enabled', true);
 	$categories = get_categories(['hide_empty' => false]);
 	$tags = get_tags(['hide_empty' => false]);
 	?>
@@ -82,6 +88,16 @@ function babylovegrowth_integration_settings_page() {
 							<?php endif; ?>
 						</select>
 						<p class="description"><?php echo esc_html__('Hold Ctrl (or Cmd on Mac) to select multiple tags. All published posts will be assigned these tags.', 'babylovegrowth-integration'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="babylovegrowth_feature_image_enabled"><?php echo esc_html__('Enable Featured Image', 'babylovegrowth-integration'); ?></label></th>
+					<td>
+						<label>
+							<input type="checkbox" id="babylovegrowth_feature_image_enabled" name="babylovegrowth_feature_image_enabled" value="1" <?php checked($feature_image_enabled, true); ?> />
+							<?php echo esc_html__('Remove first H1 and first image from content when hero image is provided', 'babylovegrowth-integration'); ?>
+						</label>
+						<p class="description"><?php echo esc_html__('When enabled and a hero image is sent, the first H1 heading and first image will be removed from the post content to avoid duplication with the featured image.', 'babylovegrowth-integration'); ?></p>
 					</td>
 				</tr>
 			</table>

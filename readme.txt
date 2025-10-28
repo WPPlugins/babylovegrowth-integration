@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ BabyLoveGrowth Integration adds a secure REST API endpoint to your WordPress sit
 == Frequently Asked Questions ==
 
 = How do I regenerate the API key? =
-On the Settings → BabyLoveGrowth Integration page, click “Generate New API Key”.
+On the Settings → BabyLoveGrowth Integration page, click "Generate New API Key".
 
 = What is the endpoint URL? =
 `/wp-json/babylovegrowth/v1/publish` on your site. Test connectivity with `/wp-json/babylovegrowth/v1/ping`.
@@ -43,6 +43,13 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.5 =
+* Added: WPML and Polylang multilingual plugin support
+* Added: Language assignment for posts via lang parameter
+* Added: Featured Image setting - Enable/disable featured image with automatic first H1 and image removal
+* Fixed: Language context now properly set before post creation for correct language view visibility
+* Improved: Posts now correctly appear in language-specific post views
 
 = 1.0.4 =
 * Added: Multi-select tags support in settings
@@ -76,6 +83,5 @@ Critical bug fix for featured image uploads. Update recommended.
 
 = 1.0.0 =
 Initial release.
-
 
 

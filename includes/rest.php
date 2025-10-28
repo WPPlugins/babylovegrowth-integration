@@ -36,6 +36,7 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	$video_url = esc_url_raw($body['videoUrl'] ?? '');
 	$video_poster = esc_url_raw($body['videoPoster'] ?? '');
 	$status = sanitize_key($body['status'] ?? 'publish');
+	$lang = sanitize_text_field($body['lang'] ?? '');
 
 	if (!$title || !$slug || (!$content_html && !$content_md)) {
 		return new WP_REST_Response(['success' => false, 'error' => 'invalid_payload'], 400);
@@ -43,6 +44,13 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 
 	// Build content from provided HTML/Markdown (HTML preferred)
 	$content = $content_html ?: $content_md;
+
+	// Remove first H1 and first image if plugin setting is enabled AND hero image is provided
+	$plugin_feature_enabled = get_option('babylovegrowth_feature_image_enabled', true);
+	if ($plugin_feature_enabled && $hero) {
+		$content = babylovegrowth_remove_first_h1($content);
+		$content = babylovegrowth_remove_first_image($content);
+	}
 
 	$post_id = babylovegrowth_find_post_id_by_slug($slug);
 	$post_data = [
@@ -95,6 +103,11 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	// Remove the temporary filter after save
 	remove_filter('wp_kses_allowed_html', $allow_html, 10);
 
+	// Handle language assignment for WPML/Polylang
+	if ($lang) {
+		babylovegrowth_set_post_language($post_id, $lang);
+	}
+
 	// Assign category if configured (replaces all existing categories)
 	$category_id = get_option('babylovegrowth_category', '');
 	if ($category_id) {
@@ -143,6 +156,39 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 function babylovegrowth_find_post_id_by_slug($slug) {
 	$post = get_page_by_path($slug, OBJECT, 'post');
 	return $post ? (int) $post->ID : 0;
+}
+
+function babylovegrowth_set_post_language($post_id, $lang) {
+	// WPML
+	if (defined('ICL_SITEPRESS_VERSION') && function_exists('wpml_get_language_information')) {
+		global $sitepress;
+		if ($sitepress && method_exists($sitepress, 'set_element_language_details')) {
+			$sitepress->set_element_language_details(
+				$post_id,
+				'post_' . get_post_type($post_id),
+				null,
+				$lang,
+				null
+			);
+			return true;
+		}
+	}
+
+	// Polylang
+	if (function_exists('pll_set_post_language')) {
+		pll_set_post_language($post_id, $lang);
+		return true;
+	}
+
+	return false;
+}
+
+function babylovegrowth_remove_first_h1($content) {
+	return preg_replace('/<h1[^>]*>.*?<\/h1>/i', '', $content, 1);
+}
+
+function babylovegrowth_remove_first_image($content) {
+	return preg_replace('/<img[^>]*>/', '', $content, 1);
 }
 
 function babylovegrowth_sideload_featured_image($url, $post_id) {
