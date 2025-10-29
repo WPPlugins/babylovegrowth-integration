@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,12 @@ Requests are authorized with the API key only. No user login is required.
 
 == Changelog ==
 
+= 1.0.7 =
+* Fixed: Critical issue - JSON-LD structured data scripts displaying as plain text on posts
+* Improved: JSON-LD scripts now properly injected into HTML head section for SEO
+* Enhanced: Automatic extraction and storage of JSON-LD scripts separate from post content
+* Performance: Cleaner post content without visible script tags
+
 = 1.0.6 =
 * Fixed: Critical issue - Empty content when publishing posts with non-English languages (de, fr, es, etc.)
 * Fixed: 404 permalink errors for non-English posts with various permalink structures
@@ -82,6 +88,9 @@ Requests are authorized with the API key only. No user login is required.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.7 =
+Critical bug fix for JSON-LD structured data display. Highly recommended update for all users.
 
 = 1.0.6 =
 Critical bug fix for multi-language content and permalinks. Highly recommended update for all users using non-English languages.

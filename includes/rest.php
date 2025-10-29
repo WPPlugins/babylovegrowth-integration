@@ -45,6 +45,9 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	// Build content from provided HTML/Markdown (HTML preferred)
 	$content = $content_html ?: $content_md;
 
+	// Extract and store JSON-LD scripts separately to prevent them from showing in content
+	$jsonld_scripts = babylovegrowth_extract_jsonld_scripts($content);
+
 	// Remove first H1 and first image if plugin setting is enabled AND hero image is provided
 	$plugin_feature_enabled = get_option('babylovegrowth_feature_image_enabled', true);
 	if ($plugin_feature_enabled && $hero) {
@@ -62,7 +65,7 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 		'post_excerpt' => $meta,
 	];
 
-	// Temporarily allow iframe, script (for JSON-LD), and wrapper styles during post save
+	// Temporarily allow iframe and wrapper styles during post save
 	$allow_html = function ($tags, $context) {
 		if ($context === 'post') {
 			if (!isset($tags['div'])) $tags['div'] = [];
@@ -76,9 +79,6 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 				'allowfullscreen' => true,
 				'style' => true,
 				'title' => true,
-			];
-			$tags['script'] = [
-				'type' => true,
 			];
 		}
 		return $tags;
@@ -164,6 +164,13 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 		if (!is_wp_error($attachment_id) && $attachment_id) {
 			set_post_thumbnail($post_id, $attachment_id);
 		}
+	}
+
+	// Save JSON-LD scripts as post meta
+	if (!empty($jsonld_scripts)) {
+		update_post_meta($post_id, '_babylovegrowth_jsonld', $jsonld_scripts);
+	} else {
+		delete_post_meta($post_id, '_babylovegrowth_jsonld');
 	}
 
 	$link = get_permalink($post_id);
@@ -253,6 +260,19 @@ function babylovegrowth_set_post_language($post_id, $lang, $content = '') {
 	return false;
 }
 
+function babylovegrowth_extract_jsonld_scripts(&$content) {
+	$scripts = [];
+	
+	// Match all script tags with type="application/ld+json"
+	if (preg_match_all('/<script[^>]*type=["\']application\/ld\+json["\'][^>]*>(.*?)<\/script>/is', $content, $matches)) {
+		$scripts = $matches[0]; // Store full script tags
+		// Remove scripts from content
+		$content = preg_replace('/<script[^>]*type=["\']application\/ld\+json["\'][^>]*>.*?<\/script>/is', '', $content);
+	}
+	
+	return $scripts;
+}
+
 function babylovegrowth_remove_first_h1($content) {
 	return preg_replace('/<h1[^>]*>.*?<\/h1>/i', '', $content, 1);
 }
@@ -298,5 +318,23 @@ function babylovegrowth_build_video_markup($url, $poster = '') {
 	// Unknown provider: still return URL (oEmbed may handle it if supported)
 	return $url;
 }
+
+// Inject JSON-LD scripts into the head
+add_action('wp_head', function() {
+	if (!is_singular('post')) {
+		return;
+	}
+	
+	$post_id = get_the_ID();
+	$jsonld_scripts = get_post_meta($post_id, '_babylovegrowth_jsonld', true);
+	
+	if (!empty($jsonld_scripts) && is_array($jsonld_scripts)) {
+		echo "\n<!-- BabyLoveGrowth JSON-LD -->\n";
+		foreach ($jsonld_scripts as $script) {
+			echo $script . "\n";
+		}
+		echo "<!-- /BabyLoveGrowth JSON-LD -->\n";
+	}
+}, 10);
 
 
