@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,12 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.8 =
+* Added: Default Post Status setting - Choose between "Publish" or "Draft" as default status for new posts
+* New: Posts can now be automatically created as drafts for review before publishing
+* Improved: More flexible post publishing workflow with configurable default status
+* Enhanced: Webhook requests can still override default status by providing explicit status parameter
 
 = 1.0.7 =
 * Fixed: Critical issue - JSON-LD structured data scripts displaying as plain text on posts
@@ -88,6 +94,9 @@ Requests are authorized with the API key only. No user login is required.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.8 =
+New feature: Configure default post status (Publish or Draft) in plugin settings for better content workflow control.
 
 = 1.0.7 =
 Critical bug fix for JSON-LD structured data display. Highly recommended update for all users.

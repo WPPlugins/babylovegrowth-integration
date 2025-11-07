@@ -35,7 +35,10 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	$hero = esc_url_raw($body['heroImageUrl'] ?? '');
 	$video_url = esc_url_raw($body['videoUrl'] ?? '');
 	$video_poster = esc_url_raw($body['videoPoster'] ?? '');
-	$status = sanitize_key($body['status'] ?? 'publish');
+	// Determine desired status: request-provided takes precedence; otherwise use plugin default
+	$default_status = get_option('babylovegrowth_post_status', 'publish');
+	$default_status = in_array($default_status, ['publish', 'draft'], true) ? $default_status : 'publish';
+	$status = sanitize_key($body['status'] ?? $default_status);
 	$lang = sanitize_text_field($body['lang'] ?? '');
 
 	if (!$title || !$slug || (!$content_html && !$content_md)) {
@@ -59,7 +62,7 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	$post_data = [
 		'post_title'   => $title,
 		'post_name'    => $slug,
-		'post_status'  => in_array($status, ['publish', 'draft', 'pending'], true) ? $status : 'publish',
+		'post_status'  => in_array($status, ['publish', 'draft', 'pending'], true) ? $status : $default_status,
 		'post_type'    => 'post',
 		'post_content' => $content,
 		'post_excerpt' => $meta,
@@ -83,7 +86,7 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 		}
 		return $tags;
 	};
-	add_filter('wp_kses_allowed_html', $allow_html, 10, 2);
+add_filter('wp_kses_allowed_html', $allow_html, 10, 2);
 
 	if ($post_id) {
 		$post_data['ID'] = $post_id;
@@ -102,6 +105,8 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 
 	// Remove the temporary filter after save
 	remove_filter('wp_kses_allowed_html', $allow_html, 10);
+
+// KSES remains enabled; iframe allowlist takes care of embeds
 
 	// Set language AFTER post creation but BEFORE other operations
 	if ($lang) {
@@ -273,6 +278,21 @@ function babylovegrowth_extract_jsonld_scripts(&$content) {
 	return $scripts;
 }
 
+function babylovegrowth_normalize_html_for_wp($html) {
+	// Unwrap block-level <div> mistakenly nested inside <p>
+	$html = preg_replace('/<p>\s*(<div[^>]*>.*?<\/div>)\s*<\/p>/is', '$1', $html);
+
+	// Remove stray closing </a> that can follow wrappers (commonly seen in incoming payloads)
+	$html = preg_replace('/<\/a>(\s*<\/(p|div)>)/i', '$1', $html);
+
+	// Balance any remaining unclosed/mismatched tags to avoid KSES stripping
+	if (function_exists('balanceTags')) {
+		$html = balanceTags($html, true);
+	}
+
+	return $html;
+}
+
 function babylovegrowth_remove_first_h1($content) {
 	return preg_replace('/<h1[^>]*>.*?<\/h1>/i', '', $content, 1);
 }
@@ -336,5 +356,28 @@ add_action('wp_head', function() {
 		echo "<!-- /BabyLoveGrowth JSON-LD -->\n";
 	}
 }, 10);
+
+
+// Always allow iframes in post context (save and render) so embeds persist
+add_filter('wp_kses_allowed_html', function($tags, $context) {
+	if ($context === 'post') {
+		if (!isset($tags['div'])) $tags['div'] = [];
+		$tags['div']['style'] = true;
+		$tags['iframe'] = array_merge($tags['iframe'] ?? [], [
+			'src' => true,
+			'width' => true,
+			'height' => true,
+			'frameborder' => true,
+			'allow' => true,
+			'allowfullscreen' => true,
+			'style' => true,
+			'title' => true,
+			'loading' => true,
+			'referrerpolicy' => true,
+			'sandbox' => true,
+		]);
+	}
+	return $tags;
+}, 10, 2);
 
 

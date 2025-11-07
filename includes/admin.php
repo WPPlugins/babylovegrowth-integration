@@ -23,6 +23,14 @@ add_action('admin_init', function () {
 		'default' => true,
 		'sanitize_callback' => function ($val) { return (bool) $val; }
 	]);
+	register_setting('babylovegrowth_integration', 'babylovegrowth_post_status', [
+		'type' => 'string',
+		'default' => 'publish',
+		'sanitize_callback' => function ($val) {
+			$val = sanitize_key($val);
+			return in_array($val, ['publish', 'draft'], true) ? $val : 'publish';
+		}
+	]);
 });
 
 function babylovegrowth_integration_settings_page() {
@@ -37,6 +45,7 @@ function babylovegrowth_integration_settings_page() {
 	$selected_category = get_option('babylovegrowth_category', '');
 	$selected_tags = get_option('babylovegrowth_tags', []);
 	$feature_image_enabled = get_option('babylovegrowth_feature_image_enabled', true);
+	$post_status = get_option('babylovegrowth_post_status', 'publish');
 	$categories = get_categories(['hide_empty' => false]);
 	$tags = get_tags(['hide_empty' => false]);
 	?>
@@ -88,6 +97,16 @@ function babylovegrowth_integration_settings_page() {
 							<?php endif; ?>
 						</select>
 						<p class="description"><?php echo esc_html__('Hold Ctrl (or Cmd on Mac) to select multiple tags. All published posts will be assigned these tags.', 'babylovegrowth-integration'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="babylovegrowth_post_status"><?php echo esc_html__('Default Post Status', 'babylovegrowth-integration'); ?></label></th>
+					<td>
+						<select id="babylovegrowth_post_status" name="babylovegrowth_post_status">
+							<option value="publish" <?php selected($post_status, 'publish'); ?>><?php echo esc_html__('Publish', 'babylovegrowth-integration'); ?></option>
+							<option value="draft" <?php selected($post_status, 'draft'); ?>><?php echo esc_html__('Draft', 'babylovegrowth-integration'); ?></option>
+						</select>
+						<p class="description"><?php echo esc_html__('Default status for new posts created via the webhook.', 'babylovegrowth-integration'); ?></p>
 					</td>
 				</tr>
 				<tr>
