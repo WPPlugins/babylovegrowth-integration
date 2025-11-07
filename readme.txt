@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,12 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.9 =
+* Fixed: YouTube/Vimeo embeds not rendering when HTML contained wrappers
+* Added: Allowlist for <iframe> in post context (KSES) so embeds persist safely
+* Changed: Keep KSES enabled for security; removed temporary KSES disable during save
+* Note: If you programmatically send embeds, avoid wrapping a block <div> inside a <p>
 
 = 1.0.8 =
 * Added: Default Post Status setting - Choose between "Publish" or "Draft" as default status for new posts
@@ -94,6 +100,9 @@ Requests are authorized with the API key only. No user login is required.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.9 =
+Embeds now work reliably with KSES enabled. Security preserved; iframe allowlist added. Update recommended if you use YouTube/Vimeo embeds.
 
 = 1.0.8 =
 New feature: Configure default post status (Publish or Draft) in plugin settings for better content workflow control.
