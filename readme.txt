@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,14 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.10 =
+* Improved: Redesigned admin interface with clearer two-step setup process
+* Improved: Better visual separation between BLG Dashboard settings and WordPress settings
+* Improved: Simplified language throughout settings page for non-technical users
+* Fixed: Integration Key now properly preserved when saving other WordPress settings
+* Enhanced: Added helpful section headers and instructions to guide users through setup
+* Enhanced: Improved copy-to-clipboard functionality with clearer labels
 
 = 1.0.9 =
 * Fixed: YouTube/Vimeo embeds not rendering when HTML contained wrappers
@@ -100,6 +108,9 @@ Requests are authorized with the API key only. No user login is required.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.10 =
+Improved admin interface with clearer setup instructions and better organization. Integration Key preservation fix ensures settings don't get lost when updating other options.
 
 = 1.0.9 =
 Embeds now work reliably with KSES enabled. Security preserved; iframe allowlist added. Update recommended if you use YouTube/Vimeo embeds.
