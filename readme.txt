@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,10 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.11 =
+* Added: SEO Meta integration support for Yoast SEO, Rank Math, SEOPress, and All in One SEO
+* Improved: Automatically maps meta title, description, and keywords to installed SEO plugins
 
 = 1.0.10 =
 * Improved: Redesigned admin interface with clearer two-step setup process
@@ -108,6 +112,9 @@ Requests are authorized with the API key only. No user login is required.
 Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.11 =
+Added support for popular SEO plugins (Yoast, Rank Math, SEOPress, AIOSEO) to automatically sync meta titles and descriptions.
 
 = 1.0.10 =
 Improved admin interface with clearer setup instructions and better organization. Integration Key preservation fix ensures settings don't get lost when updating other options.

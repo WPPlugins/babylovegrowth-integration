@@ -30,6 +30,7 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	$title = sanitize_text_field($body['title'] ?? '');
 	$slug = sanitize_title($body['slug'] ?? '');
 	$meta = sanitize_text_field($body['metaDescription'] ?? '');
+	$keywords = sanitize_text_field($body['keywords'] ?? '');
 	$content_html = $body['content_html'] ?? '';
 	$content_md = $body['content_markdown'] ?? '';
 	$hero = esc_url_raw($body['heroImageUrl'] ?? '');
@@ -178,6 +179,9 @@ add_filter('wp_kses_allowed_html', $allow_html, 10, 2);
 		delete_post_meta($post_id, '_babylovegrowth_jsonld');
 	}
 
+	// Update SEO Meta for 3rd party plugins (Yoast, SEOPress, Rank Math, AIOSEO)
+	babylovegrowth_update_seo_meta($post_id, $title, $meta, $keywords);
+
 	$link = get_permalink($post_id);
 	return new WP_REST_Response([
 		'success' => true,
@@ -189,6 +193,30 @@ add_filter('wp_kses_allowed_html', $allow_html, 10, 2);
 function babylovegrowth_find_post_id_by_slug($slug) {
 	$post = get_page_by_path($slug, OBJECT, 'post');
 	return $post ? (int) $post->ID : 0;
+}
+
+function babylovegrowth_update_seo_meta($post_id, $title, $description, $keywords = '') {
+	if (empty($post_id)) return;
+
+	// Yoast SEO
+	if (!empty($title)) update_post_meta($post_id, '_yoast_wpseo_title', $title);
+	if (!empty($description)) update_post_meta($post_id, '_yoast_wpseo_metadesc', $description);
+	if (!empty($keywords)) update_post_meta($post_id, '_yoast_wpseo_focuskw', $keywords);
+
+	// SEOPress
+	if (!empty($title)) update_post_meta($post_id, '_seopress_titles_title', $title);
+	if (!empty($description)) update_post_meta($post_id, '_seopress_titles_desc', $description);
+	if (!empty($keywords)) update_post_meta($post_id, '_seopress_analysis_target_kw', $keywords);
+
+	// Rank Math
+	if (!empty($title)) update_post_meta($post_id, 'rank_math_title', $title);
+	if (!empty($description)) update_post_meta($post_id, 'rank_math_description', $description);
+	if (!empty($keywords)) update_post_meta($post_id, 'rank_math_focus_keyword', $keywords);
+
+	// All in One SEO (AIOSEO)
+	if (!empty($title)) update_post_meta($post_id, '_aioseop_title', $title);
+	if (!empty($description)) update_post_meta($post_id, '_aioseop_description', $description);
+	if (!empty($keywords)) update_post_meta($post_id, '_aioseop_keywords', $keywords);
 }
 
 function babylovegrowth_set_post_language($post_id, $lang, $content = '') {
