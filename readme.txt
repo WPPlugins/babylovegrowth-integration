@@ -2,9 +2,9 @@
 Contributors: tilensavnik, meetcpatel8850
 Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Secure REST endpoint to publish posts from BabyLoveGrowth.ai backend via API key
 
 BabyLoveGrowth Integration adds a secure REST API endpoint to your WordPress site so BabyLoveGrowth.ai can publish or update posts remotely. It uses an API key you control in WordPress settings, and supports featured images and HTML/Markdown content.
 
-- Auth via Bearer token (stored in WordPress)
+- Improved Authorization
 - Endpoints: `GET /wp-json/babylovegrowth/v1/ping`, `POST /wp-json/babylovegrowth/v1/publish`
 - Accepts `title`, `slug`, `content_html` or `content_markdown`, optional `metaDescription`, `heroImageUrl`, `status`
 - Sets/updates posts by slug; supports `publish`, `draft`, `pending`
@@ -29,7 +29,7 @@ BabyLoveGrowth Integration adds a secure REST API endpoint to your WordPress sit
 == Frequently Asked Questions ==
 
 = How do I regenerate the API key? =
-On the Settings → BabyLoveGrowth Integration page, click “Generate New API Key”.
+On the Settings → BabyLoveGrowth Integration page, click "Generate New API Key".
 
 = What is the endpoint URL? =
 `/wp-json/babylovegrowth/v1/publish` on your site. Test connectivity with `/wp-json/babylovegrowth/v1/ping`.
@@ -43,6 +43,9 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.12 =
+* Improved: Improved Authorization
 
 = 1.0.11 =
 * Added: SEO Meta integration support for Yoast SEO, Rank Math, SEOPress, and All in One SEO
@@ -113,6 +116,9 @@ Initial release.
 
 == Upgrade Notice ==
 
+= 1.0.12 =
+Improved Authorization
+
 = 1.0.11 =
 Added support for popular SEO plugins (Yoast, Rank Math, SEOPress, AIOSEO) to automatically sync meta titles and descriptions.
 
@@ -139,6 +145,3 @@ Critical bug fix for featured image uploads. Update recommended.
 
 = 1.0.0 =
 Initial release.
-
-
-

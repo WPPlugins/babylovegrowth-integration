@@ -15,12 +15,26 @@ add_action('rest_api_init', function () {
 	]);
 });
 
-function babylovegrowth_handle_publish(WP_REST_Request $request) {
-	$auth = $request->get_header('authorization') ?: '';
-	if (!preg_match('/Bearer\s+(.+)/i', $auth, $m)) {
-		return new WP_REST_Response(['success' => false, 'error' => 'missing_bearer'], 401);
+
+function babylovegrowth_get_api_key(WP_REST_Request $request) {
+	$api_key = $request->get_header('X-API-Key');
+	if (!empty($api_key)) {
+		return sanitize_text_field($api_key);
 	}
-	$incoming = trim($m[1]);
+	
+	$auth = $request->get_header('authorization') ?: '';
+	if (!empty($auth) && preg_match('/Bearer\s+(.+)/i', $auth, $m)) {
+		return trim($m[1]);
+	}
+	
+	return '';
+}
+
+function babylovegrowth_handle_publish(WP_REST_Request $request) {
+	$incoming = babylovegrowth_get_api_key($request);
+	if (empty($incoming)) {
+		return new WP_REST_Response(['success' => false, 'error' => 'missing_api_key'], 401);
+	}
 	$stored = get_option('babylovegrowth_api_key', '');
 	if (!$stored || !hash_equals($stored, $incoming)) {
 		return new WP_REST_Response(['success' => false, 'error' => 'invalid_token'], 403);
@@ -127,6 +141,7 @@ add_filter('wp_kses_allowed_html', $allow_html, 10, 2);
 			);
 			clean_post_cache($post_id);
 		}
+
 		
 		// Regenerate permalink to ensure it works with all permalink structures
 		wp_update_post([
@@ -338,7 +353,6 @@ function babylovegrowth_sideload_featured_image($url, $post_id) {
 	}
 	
 	$att_id = media_sideload_image($url, $post_id, null, 'id');
-	
 	// Log errors but don't break the response
 	if (is_wp_error($att_id)) {
 		error_log('BabyLoveGrowth: Featured image upload failed - ' . $att_id->get_error_message());
@@ -367,7 +381,6 @@ function babylovegrowth_build_video_markup($url, $poster = '') {
 	return $url;
 }
 
-// Inject JSON-LD scripts into the head
 add_action('wp_head', function() {
 	if (!is_singular('post')) {
 		return;
@@ -407,5 +420,3 @@ add_filter('wp_kses_allowed_html', function($tags, $context) {
 	}
 	return $tags;
 }, 10, 2);
-
-
