@@ -74,6 +74,10 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 	}
 
 	$post_id = babylovegrowth_find_post_id_by_slug($slug);
+	$author_id = (int) get_option('babylovegrowth_author', 0);
+	if (!$author_id || !get_userdata($author_id)) {
+		$author_id = get_current_user_id() ?: 1;
+	}
 	$post_data = [
 		'post_title'   => $title,
 		'post_name'    => $slug,
@@ -81,6 +85,7 @@ function babylovegrowth_handle_publish(WP_REST_Request $request) {
 		'post_type'    => 'post',
 		'post_content' => $content,
 		'post_excerpt' => $meta,
+		'post_author'  => $author_id,
 	];
 
 	// Temporarily allow iframe and wrapper styles during post save
