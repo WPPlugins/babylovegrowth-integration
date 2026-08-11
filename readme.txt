@@ -4,7 +4,7 @@ Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.22
+Stable tag: 1.0.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,9 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.23 =
+* Fixed: The "BabyLoveGrowth dashboard" link on the settings page now opens the integration settings page directly, instead of the dashboard home.
 
 = 1.0.22 =
 * Added: "Generate New Key" — you can now replace your Integration Key at any time. The old key is revoked immediately. Previously a key could only be changed by deleting and reinstalling the plugin.

@@ -240,7 +240,7 @@ function babylovegrowth_integration_settings_page() {
 				printf(
 					/* translators: %s: link reading "BabyLoveGrowth dashboard". */
 					esc_html__('Copy the key below and paste it into your %s integration settings.', 'babylovegrowth-integration'),
-					'<a href="' . esc_url('https://www.babylovegrowth.ai/dashboard') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('BabyLoveGrowth dashboard', 'babylovegrowth-integration') . '</a>'
+					'<a href="' . esc_url('https://www.babylovegrowth.ai/dashboard/settings/integrations') . '" target="_blank" rel="noopener noreferrer">' . esc_html__('BabyLoveGrowth dashboard', 'babylovegrowth-integration') . '</a>'
 				);
 				?>
 			</p>
