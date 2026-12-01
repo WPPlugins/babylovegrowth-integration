@@ -180,7 +180,11 @@ function babylovegrowth_relative_time($ts) {
  * Read entirely from the activity log — this reports what has actually happened
  * rather than testing anything, so it costs nothing to display.
  *
- * @return array{state:string,title:string,detail:string}
+ * When 'link' is true, 'detail' holds a %s where the settings page puts a link
+ * to the BabyLoveGrowth dashboard: both states that need one tell the owner to
+ * paste the key there.
+ *
+ * @return array{state:string,title:string,detail:string,link:bool}
  */
 function babylovegrowth_connection_status() {
 	$last_ok = 0;
@@ -209,7 +213,9 @@ function babylovegrowth_connection_status() {
 		return [
 			'state'  => 'bad',
 			'title'  => __('Requests are being rejected.', 'babylovegrowth-integration'),
-			'detail' => __('The key in your BabyLoveGrowth dashboard does not match this site. Generate a new key below and paste it into your dashboard.', 'babylovegrowth-integration'),
+			/* translators: %s: link reading "BabyLoveGrowth", to the dashboard's integration settings. */
+			'detail' => __('The key in BabyLoveGrowth does not match this site. Make a new key below and paste it into %s.', 'babylovegrowth-integration'),
+			'link'   => true,
 		];
 	}
 
@@ -219,13 +225,16 @@ function babylovegrowth_connection_status() {
 			'title'  => __('Connected.', 'babylovegrowth-integration'),
 			/* translators: %s: relative time, e.g. "4 mins ago". */
 			'detail' => sprintf(__('Last article received %s.', 'babylovegrowth-integration'), babylovegrowth_relative_time($last_ok)),
+			'link'   => false,
 		];
 	}
 
 	return [
 		'state'  => 'wait',
 		'title'  => __('Waiting for your first article.', 'babylovegrowth-integration'),
-		'detail' => __('Add the Integration Key below to your BabyLoveGrowth dashboard to connect this site.', 'babylovegrowth-integration'),
+		/* translators: %s: link reading "BabyLoveGrowth", to the dashboard's integration settings. */
+		'detail' => __('Paste the key below into %s to connect this site.', 'babylovegrowth-integration'),
+		'link'   => true,
 	];
 }
 

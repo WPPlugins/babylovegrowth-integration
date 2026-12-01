@@ -2,34 +2,48 @@
 Contributors: tilensavnik, meetcpatel8850
 Tags: rest api, headless, publishing, webhook
 Requires at least: 5.6
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.24
+Stable tag: 1.0.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Secure REST endpoint to publish posts from BabyLoveGrowth.ai backend via API key.
+Publish SEO articles on autopilot from BabyLoveGrowth.ai and earn quality backlinks to grow your traffic from Google, ChatGPT and AI search.
 
 == Description ==
 
-BabyLoveGrowth Integration adds a secure REST API endpoint to your WordPress site so BabyLoveGrowth.ai can publish or update posts remotely. It uses an API key you control in WordPress settings, and supports featured images and HTML/Markdown content.
+Connects your WordPress site to BabyLoveGrowth, so the articles we write for you can go live on your blog.
 
-- Improved Authorization
-- Endpoints: `GET /wp-json/babylovegrowth/v1/ping`, `POST /wp-json/babylovegrowth/v1/publish`
-- Accepts `title`, `slug`, `content_html` or `content_markdown`, optional `metaDescription`, `heroImageUrl`, `status`
-- Sets/updates posts by slug; supports `publish`, `draft`, `pending`
+= What it does =
+
+* Sends your articles to WordPress with their title, featured image and SEO description.
+* You choose: publish right away, or save as a draft to review first.
+* Keeps a log of every article we send, so you know what came from us.
+* Connects with one key you control. Make a new one any time.
+
+= Set up in 2 minutes =
+
+1. Activate the plugin.
+2. Copy your key from the BabyLoveGrowth page in WordPress.
+3. Paste it into BabyLoveGrowth and choose how articles are published.
+
+= For developers =
+
+* Endpoints: `GET /wp-json/babylovegrowth/v1/ping`, `POST /wp-json/babylovegrowth/v1/publish`
+* Accepts `title`, `slug`, `content_html` or `content_markdown`, optional `metaDescription`, `heroImageUrl`, `status`
+* Creates or updates posts by slug, as `publish`, `draft` or `pending`
 
 == Installation ==
 
-1. Upload the plugin files to the `/wp-content/plugins/babylovegrowth-integration` directory, or upload the ZIP via Plugins → Add New → Upload Plugin.
-2. Activate the plugin through the 'Plugins' screen in WordPress.
-3. Go to Settings → BabyLoveGrowth Integration. Copy the API Key.
-4. In BabyLoveGrowth, configure the Webhook Integration with the Bearer token. Endpoint base is your site URL, e.g. `https://example.com/wp-json/babylovegrowth/v1/publish`.
+1. In WordPress, go to Plugins → Add New, search for "BabyLoveGrowth Integration", then install and activate it. You can also upload the ZIP under Plugins → Add New → Upload Plugin.
+2. Open **Babylovegrowth** in the WordPress menu and copy the key under "Step 1: Copy your key".
+3. Paste the key into your [BabyLoveGrowth dashboard](https://www.babylovegrowth.ai/dashboard/settings/integrations) integration settings.
+4. Back in WordPress, choose how articles are published under "Step 2" and click **Save settings**.
 
 == Frequently Asked Questions ==
 
 = How do I regenerate the Integration Key? =
-On the Babylovegrowth settings page, click "Generate New Key". The previous key stops working immediately, so paste the new one into your BabyLoveGrowth dashboard to resume publishing. Do this whenever the key may have been exposed — after a security incident, a database leak, or when someone with access leaves.
+On the Babylovegrowth settings page, click "Make a new key". The previous key stops working immediately, so paste the new one into your BabyLoveGrowth dashboard to resume publishing. Do this whenever the key may have been exposed — after a security incident, a database leak, or when someone with access leaves.
 
 = Why can't I see my Integration Key any more? =
 The key is stored as a one-way fingerprint rather than in readable form, so a stolen copy of your database does not reveal a working key. It is shown once when generated, then hidden after your first article arrives (or after seven days if the plugin is never connected). If you no longer have it, generate a new one.
@@ -49,6 +63,20 @@ Requests are authorized with the API key only. No user login is required.
 3. Backlinks.
 
 == Changelog ==
+
+= 1.0.28 =
+* Improved: The BabyLoveGrowth connection check now deletes the test draft it saves, so no test post is left on your site.
+
+= 1.0.27 =
+* Improved: New banner, description and setup steps on the WordPress.org plugin page.
+* Improved: Clearer wording on the settings page for making a new key.
+
+= 1.0.26 =
+* Improved: Redesigned settings page with two clear steps, shorter wording and a better layout on phones.
+* Improved: When requests are rejected, the status message links straight to your BabyLoveGrowth dashboard.
+
+= 1.0.25 =
+* Improved: Internal improvements to how published articles are kept in sync.
 
 = 1.0.24 =
 * Added: "Allow forms, quizzes and custom styling" — an optional setting that keeps forms, quizzes and booking widgets working in your articles instead of letting WordPress strip them out. Off by default. Only an administrator or editor can turn it on, and the author you publish as must be one too. Sites on a WordPress network, or using DISALLOW_UNFILTERED_HTML, are unaffected.

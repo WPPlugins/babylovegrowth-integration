@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: BabyLoveGrowth Integration
- * Description: Secure REST endpoint to publish posts from BabyLoveGrowth.ai backend via API key.
- * Version: 1.0.24
+ * Description: Publish SEO articles on autopilot from BabyLoveGrowth.ai and earn quality backlinks to grow your traffic from Google, ChatGPT and AI search.
+ * Version: 1.0.28
  * Author: BabyLoveGrowth.ai
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -10,7 +10,6 @@
  * Domain Path: /languages
  * Requires PHP: 7.4
  * Requires at least: 5.6
- * Tested up to: 7.0
  */
 
 if (!defined('ABSPATH')) exit;
@@ -19,6 +18,8 @@ require_once __DIR__ . '/includes/key.php';
 require_once __DIR__ . '/includes/log.php';
 require_once __DIR__ . '/includes/admin.php';
 require_once __DIR__ . '/includes/rest.php';
+require_once __DIR__ . '/includes/post-content.php';
+require_once __DIR__ . '/includes/connection-test.php';
 
 register_activation_hook(__FILE__, function () {
 	// Migrate old option key if present
